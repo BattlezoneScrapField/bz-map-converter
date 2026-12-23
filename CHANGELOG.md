@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.0.0
+
+Written anew as one small program: 0.6 MB instead of a 12 MB archive, and it starts at once.
+
+- **It finds the maps itself.** The maps of the Workshop and of the `addon` folder that need
+  it are listed with a picture from above and what is wrong with them.
+- **One click puts a map into the game**, another one takes it out. Maps that are already in
+  `addon` are converted in place, and their originals can come back.
+- Whole folders at once, by dropping them or with **All folders**.
+- `--to` converts without a window.
+- Two languages: English and Russian.
+
+Repaired since 0.0.2:
+
+- **Maps with powered buildings, gun towers or motion sensors came out broken**, and nothing
+  was said about it. Only two of the five new values were taken out. Convert such maps
+  again: with the `.bzn.compat.json` file beside them the program finds their original.
+- A converted map still said that it was of a newer version, so 2.0.185 opened it and newer
+  games did not. Now every version opens it.
+- One older map in a folder made the whole folder fail. Maps of versions 1193 and 1194 were
+  refused as well.
+- A single map was converted without its terrain.
+- The third conversion in a row failed.
+
+The targets other than 2.0.185 are gone: a converted map opens in all versions.
+
 ## v0.0.2 — 2026-12-05
 
 - BZN version 1203 (written by 2.0.206+ editors) is now accepted as a

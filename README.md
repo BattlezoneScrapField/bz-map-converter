@@ -1,185 +1,113 @@
 <div align="center">
 
+<img src="assets/icon.png" width="96" height="96" alt="">
+
 # BZN Map Compatibility Converter
 
-**Newer Battlezone maps. Classic public build. No command line.**
+**Newer maps of Battlezone: Combat Commander in the classic 2.0.185.**
 
-A portable Windows utility for converting supported Battlezone Combat Commander maps to **2.0.185**.
+[![Build](https://github.com/vacterro/bz-map-converter/actions/workflows/release.yml/badge.svg)](https://github.com/vacterro/bz-map-converter/actions/workflows/release.yml)
 
-![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011-75663D?style=flat-square&logo=windows&logoColor=white)
-![Architecture](https://img.shields.io/badge/Architecture-x64-75663D?style=flat-square)
-![Target](https://img.shields.io/badge/BZCC-2.0.185-D4C89A?style=flat-square)
-![Portable](https://img.shields.io/badge/Portable-No%20installation-4B6948?style=flat-square)
-![Offline](https://img.shields.io/badge/Offline-100%25-4B6948?style=flat-square)
+### [Download BZN_Map_Compatibility_Converter.exe](https://github.com/vacterro/bz-map-converter/releases/latest/download/BZN_Map_Compatibility_Converter.exe)
 
-**[Downloads / Releases](https://github.com/vacterro/bz-map-converter/releases)** · [Quick start](#quick-start) · [Compatibility](#compatibility) · [Report an issue](https://github.com/vacterro/bz-map-converter/issues)
+Windows 10 and 11, 64-bit. One file, nothing to install.
 
-<img src="docs/screenshot.png" alt="BZN Map Compatibility Converter desktop application" />
-
-*Drop a map. Convert it. Play.*
+![The window: a list of maps, a map from above, what is wrong with it and a button that puts it into the game](assets/window-en.png)
 
 </div>
 
----
+## What it is for
 
-## What is this?
+Battlezone: Combat Commander 2.0.185 stumbles over maps that were saved by its newer
+versions. They hold values that it does not know, and after the first of them it reads
+everything wrongly. This program takes these values out. The map itself stays as it is, and
+newer versions of the game open it, too.
 
-Maps saved in newer builds of Battlezone Combat Commander can contain fields that the public **2.0.185** game does not understand. Even if two maps report the same format version, their internal layouts may differ.
+## A map in two clicks
 
-This tool converts the supported newer layouts into the format understood by 2.0.185, without editing your original files. It is designed for **players and map makers**, not programmers.
+1. Start the program. It finds the game and lists the maps of the Workshop and of your
+   `addon` folder that need it.
+2. Choose a map and press **Put into the game**. **All folders** does it for the whole list.
+3. Start the game again.
 
-- **Drag and drop** a single `.bzn` file or an entire map folder.
-- **Convert complete map packs**, including supported terrain downgrades.
-- **Keep your originals** untouched; the program writes separate copies.
-- **Restore original BZN bytes** using the generated restoration metadata.
-- **Run offline** with no installation, Python, administrator rights or internet connection required.
+A map from elsewhere: drop it, or its folder, on the window. With several maps in a folder all
+of them are converted, the terrain and the other files come along.
 
-## Quick start
+| Button | |
+| --- | --- |
+| **Put into the game** | a converted copy goes to the `addon` folder, which the game reads first |
+| **Take out of the game** | the copy goes to the recycle bin |
+| **Convert** | for maps that are already in `addon`: right there, the originals stay beside them as `*.original` |
+| **Put the originals back** | the maps as they were |
+| **Save a copy…** | a new folder with the converted map, to give it to others |
 
-> [!TIP]
-> Most users only need the five steps below. Leave Advanced settings alone.
+Windows may warn about an unknown publisher the first time, because the file has no paid
+certificate: **More info → Run anyway**.
 
-| Step | What to do |
-| :---: | --- |
-| **01** | Open the [Releases page](https://github.com/vacterro/bz-map-converter/releases) and download the portable ZIP when available. |
-| **02** | Extract the ZIP and open **BZN_Map_Compatibility_Converter.exe**. |
-| **03** | Drag your `.bzn` file or your complete map folder into the window. |
-| **04** | Leave the target set to **Battlezone 2.0.185 (Public)** and click **CONVERT MAP**. |
-| **05** | Click **OPEN OUTPUT FOLDER** to find your converted files. |
+## Is it safe
 
-If there is no portable ZIP on the Releases page yet, a packaged download has not been confirmed there. Developers can build it using the instructions below.
+The files of the game and of the Workshop are never changed. Nothing is guessed either: a map
+that is not built as expected is left alone, and the program says why. If `addon` already has a
+file of the same name, it says where and does nothing, because the game does not take a name
+twice.
 
-### Where are my files?
+## What it takes out
 
-The converter creates a separate output folder next to your input. For example:
+| Saved by the game with map version | Value | Where |
+| --- | --- | --- |
+| 1193 and later | `scriptPowerOverride` | powered buildings and gun towers |
+| 1195 and later | `ejectRatio` | everything that drives, flies or walks |
+| 1197 and later | `isDamped` | every object |
+| 1198 and later | `turnOff` | once, near the end |
+| 1203 | `senseCount`, `senseHandle` | motion sensors |
 
-```text
-Before                          After
-Maps/                           Maps/
-└── MyMap/                      ├── MyMap/          (original, untouched)
-    ├── MyMap.bzn               └── MyMap_185/      (converted copy)
-    ├── MyMap.ter                   ├── MyMap.bzn
-    └── textures/                   ├── MyMap.bzn.compat.json
-                                    ├── MyMap.ter
-                                    └── textures/
+The result is a map of version 1192, as 2.0.185 saves it itself. Text and binary maps are read.
+Terrain (`.ter`) of version 6, which came with 2.0.206, becomes version 5.
+
+It does not bring what a map needs besides: mods, units and missions made for newer versions of
+the game.
+
+## Without the window
+
+```bat
+BZN_Map_Compatibility_Converter.exe "D:\Maps\Arena" --to "D:\Maps\Arena for 185"
 ```
 
-The example shows a complete map-folder conversion. Original filenames and the relative directory structure are retained.
+The new folder must not be there yet. The exit code is 0 when everything went well.
 
-> [!IMPORTANT]
-> For maps with custom terrain, textures, sky, water or other supporting files, select the **whole map folder**, not just the BZN. Single-file conversion does not automatically collect external assets. Use the converted copy in your normal Battlezone map installation or distribution workflow.
+## Building it
 
-## Compatibility
-
-| Format / feature | Support |
-| --- | --- |
-| Game target | **Battlezone Combat Commander 2.0.185 (Public)** |
-| BZN map versions | 1196, 1197, 1200, 1203 (reviewed layouts only) |
-| Save type | `saveType = 0` |
-| BZN encoding | Binary and text |
-| Later craft fields | `ejectRatio` and reviewed `isDamped` layouts |
-| Terrain | Supported version 6 → version 5 downgrade |
-| Input | Individual BZN files and recursive map folders |
-| Already compatible maps | Reported as unchanged |
-| Other layouts / unsupported formats | Rejected rather than guessed |
-
-The terrain downgrade addresses newer terrain files such as those saved by 2.0.206+ builds. It removes the newer per-cluster field, which is zero-filled in the reviewed samples. This is not a general-purpose converter for every possible terrain layout.
-
-The BZN converter preserves unrelated map data, including geometry, transforms, paths, object identifiers, terrain references and the mission DLL name. It does not convert arbitrary mission DLLs, mods or missing game assets, and format compatibility alone does not guarantee every custom mission will run.
-
-## Restore an original map
-
-1. Select the converted `.bzn` file.
-2. Keep its matching `.bzn.compat.json` file beside it, or select that file when prompted.
-3. Click **RESTORE ORIGINAL**.
-4. Find the restored map in the separate output folder.
-
-The restoration process verifies the original BZN bytes against the recorded SHA-256 checksum. Modified converted maps are refused when their recorded restoration data no longer matches.
-
-> [!WARNING]
-> The restoration key is specific to the converted BZN. Keep it with the map. Restoration does not undo an entire map-folder conversion or reverse a terrain downgrade; keep your original map pack as well.
-
-## Troubleshooting
-
-<details>
-<summary><b>Windows SmartScreen shows a warning</b></summary>
-
-The executable is currently unsigned. Windows may show an unknown-publisher warning. Only run a copy obtained from a source you trust; verify the release checksum when provided.
-
-</details>
-
-<details>
-<summary><b>The converter says my map is already compatible</b></summary>
-
-No BZN format change was needed. This is a valid result, not a conversion failure.
-
-</details>
-
-<details>
-<summary><b>The map fails to convert</b></summary>
-
-Use **Show Technical Details** and copy the error into a [GitHub issue](https://github.com/vacterro/bz-map-converter/issues). Include the source game version, target and whether you selected an individual map or a folder. Unsupported layouts are rejected rather than modified blindly.
-
-</details>
-
-<details>
-<summary><b>The converted map still does not load in the game</b></summary>
-
-Make sure you converted the complete map folder and have all required mods, mission DLLs and assets installed. The utility converts supported file layouts; it cannot supply missing dependencies.
-
-</details>
-
-<details>
-<summary><b>What are the Advanced settings?</b></summary>
-
-Advanced exposes the later layout target (engine schema 200) and an explicit ejection ratio between 0.0 and 1.0, used when adding the field to a genuinely old map. Neither option is needed for ordinary 185 conversion.
-
-</details>
-
-## System requirements
-
-| | |
-| --- | --- |
-| Operating system | Windows 10 or Windows 11 |
-| Architecture | 64-bit |
-| Installation | None |
-| Internet / administrator rights | Not required |
-| Python | Not required for the packaged EXE |
-
-## For developers
-
-<details>
-<summary><b>Source code, build and verification</b></summary>
-
-| Path | Purpose |
-| --- | --- |
-| [app/](app/) | Desktop GUI, drag-and-drop, service and engine bridge |
-| [tools/bzn_compat.py](tools/bzn_compat.py) | BZN conversion and restoration engine; also usable as a CLI |
-| [tools/ter_v6_to_v5.py](tools/ter_v6_to_v5.py) | Terrain downgrade |
-| [tests/](tests/) | Conversion, filesystem safety and GUI tests |
-| [scripts/](scripts/) | Release build and verification |
-
-Build on Windows with Python, PyInstaller and PowerShell available:
+Needs [Rust](https://rustup.rs) and the C++ build tools of Visual Studio.
 
 ```powershell
-pwsh scripts/Build-Release.ps1
-pwsh scripts/Test-Release.ps1
+./build.ps1        # makes BZN_Map_Compatibility_Converter.exe
+cargo test
 ```
 
-The build script runs the test suite by default, creates the standalone executable, packages the portable ZIP and records SHA-256 checksums. Build and verification receipts are generated in `dist/`.
+`BZN_MAPS=folder cargo test every_map -- --ignored` reads all maps of a folder.
 
-The application version in the current source is **0.0.1**.
+To release: write the new version into `Cargo.toml` and `CHANGELOG.md`, and push to `main`.
+The program is built, tested and released by itself.
 
-</details>
+| Path | |
+| --- | --- |
+| `src/bzn.rs` | the map: what is where, and what has to go |
+| `src/terrain.rs` | the terrain and its picture |
+| `src/places.rs` | folders: into the game, back, and the search |
+| `src/before.rs` | restores maps that version 0 of this program had converted |
+| `src/ui/` | the window |
 
+It contains Rust libraries: [third-party notices](THIRD-PARTY-NOTICES.md).
+
+## Project network
+
+Part of the broader **SAIPEN / vacterro** project ecosystem.
+
+[**Author hub**](https://github.com/vacterro) · [**SAIPEN HQ**](https://github.com/saipenhq) · [**SAIPEN Core**](https://github.com/vacterro/saipen) · [**ZAICODE**](https://github.com/vacterro/zaicode) · [**FastPrompter**](https://github.com/vacterro/FastPrompter) · [**SAIPEN Community**](https://discord.gg/SEYaYkuVgN)
+
+For reproducible bugs and durable feature requests, use [GitHub Issues](https://github.com/vacterro/bz-map-converter/issues).
+
+<!-- VACTERRO_SUPPORT:BEGIN -->
 ---
-
-<div align="center">
-
-**VRV Tools · [VACTERRO](https://github.com/vacterro)**
-
-Made for the Battlezone community.
-
-[Releases](https://github.com/vacterro/bz-map-converter/releases) · [Issues](https://github.com/vacterro/bz-map-converter/issues) · [Source code](https://github.com/vacterro/bz-map-converter)
-
-</div>
+<sub>If BZN Map Compatibility Converter is useful to you, optional support: [Buy Me a Coffee](https://buymeacoffee.com/vacuum34) · [Boosty](https://boosty.to/vacuum34/donate) · [PayPal](https://paypal.me/AlexNelin) · [Revolut](https://revolut.me/alexnf7xb) · [other ways](https://github.com/vacterro/vacterro/blob/main/SUPPORT.md)</sub>
+<!-- VACTERRO_SUPPORT:END -->

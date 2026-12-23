@@ -37,3 +37,7 @@ __pycache__/
 /TerV6ToV5/
 # ZAICODE session artifacts (local)
 /.zaicode/
+
+# Rust
+/target/
+/BZN_Map_Compatibility_Converter.exe

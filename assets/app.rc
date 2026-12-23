@@ -1,0 +1,27 @@
+#include <winver.h>
+
+1 ICON "icon.ico"
+1 24 "app.manifest"
+
+1 VERSIONINFO
+FILEVERSION VER_NUMBERS
+PRODUCTVERSION VER_NUMBERS
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+{
+  BLOCK "StringFileInfo"
+  {
+    BLOCK "040904B0"
+    {
+      VALUE "FileDescription", "BZN Map Compatibility Converter"
+      VALUE "ProductName", "BZN Map Compatibility Converter"
+      VALUE "OriginalFilename", "BZN_Map_Compatibility_Converter.exe"
+      VALUE "FileVersion", VER_TEXT
+      VALUE "ProductVersion", VER_TEXT
+    }
+  }
+  BLOCK "VarFileInfo"
+  {
+    VALUE "Translation", 0x409, 1200
+  }
+}
