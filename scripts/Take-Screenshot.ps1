@@ -25,13 +25,24 @@ using System.Runtime.InteropServices;
 public static class Win32Shot {
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
+    [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int attr, out RECT r, int size);
     public struct RECT { public int Left, Top, Right, Bottom; }
 }
 "@
-[Win32Shot]::SetForegroundWindow($window.MainWindowHandle) | Out-Null
-Start-Sleep -Milliseconds 400
+$hwnd = $window.MainWindowHandle
+# Put the window on top so no other window can slip into the capture.
+$TOPMOST = [IntPtr](-1)
+$SWP_NOMOVE = 0x0002; $SWP_NOSIZE = 0x0001; $SWP_SHOWWINDOW = 0x0040
+[Win32Shot]::SetWindowPos($hwnd, $TOPMOST, 0, 0, 0, 0, $SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_SHOWWINDOW) | Out-Null
+[Win32Shot]::SetForegroundWindow($hwnd) | Out-Null
+Start-Sleep -Milliseconds 600
+# Visible frame bounds exclude the invisible DWM resize border around the window.
 $rect = New-Object Win32Shot+RECT
-[Win32Shot]::GetWindowRect($window.MainWindowHandle, [ref]$rect) | Out-Null
+$extended = [Win32Shot]::DwmGetWindowAttribute($hwnd, 9, [ref]$rect, [System.Runtime.InteropServices.Marshal]::SizeOf($rect))
+if ($extended -ne 0) {
+    [Win32Shot]::GetWindowRect($hwnd, [ref]$rect) | Out-Null
+}
 $width = $rect.Right - $rect.Left
 $height = $rect.Bottom - $rect.Top
 $bitmap = New-Object System.Drawing.Bitmap($width, $height)
